@@ -8,9 +8,11 @@ Existem dois jeitos de usar IA com o HAXYS CAD. Você pode usar um, outro ou os 
 
 ## Jeito 1: a IA dentro do HAXYS CAD (🎤)
 
-1. Clique em **⚡ Ligar IA** (barra de cima).
-2. Escolha uma opção:
-   - **Gemini (Google): grátis.** Crie uma chave grátis no [Google AI Studio](https://aistudio.google.com/apikey) com sua conta Google, copie e cole no HAXYS CAD.
+1. Clique em **⚡ Ligar IA** (barra de cima). Abre a tela **Ligar a IA grátis (Google Gemini)**, com 3 passos:
+   1. Clique em **Abrir o Google e criar a chave ↗** (abre o [Google AI Studio](https://aistudio.google.com/apikey)). Entre com a sua conta Google, clique em "Create API key" e copie a chave.
+   2. Cole a chave no campo **Cole a chave aqui** (Ctrl+V).
+   3. Clique em **Ligar a IA**. O HAXYS CAD testa a chave e salva. Deve aparecer **✔ IA ligada**. Se der erro, a tela diz o motivo (chave errada, sem internet ou limite grátis esgotado).
+2. Quer outra IA? Na mesma tela, clique em **Outras opções**:
    - **Ollama ou LM Studio:** IA rodando no seu próprio PC, grátis e sem internet (precisa de um PC com boa placa de vídeo).
    - **Codex** (conta do ChatGPT) ou **Claude Code**, se já estiverem instalados neste PC.
    - **OpenAI, Claude, OpenRouter, Groq** ou outra compatível: com a sua chave (a empresa pode cobrar pelo uso).
@@ -18,6 +20,8 @@ Existem dois jeitos de usar IA com o HAXYS CAD. Você pode usar um, outro ou os 
 4. **Replicar peça da foto:** mande fotos (com uma régua ou objeto de tamanho conhecido ajuda) e a IA monta a peça, dizendo de onde tirou cada medida.
 
 A chave fica só no seu PC (`Documentos\HAXYS CAD\ia.json`). O HAXYS CAD não cobra nada.
+
+Depois de ligada, o programa não pergunta de novo ao abrir. Para trocar de IA: **⚡ Ligar IA → Trocar a IA**.
 
 ## Jeito 2: a ponte MCP (a sua IA abre o HAXYS CAD e constrói)
 
