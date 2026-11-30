@@ -1,5 +1,18 @@
 # Novidades · Changelog
 
+## 0.1.8 — IA: Gemini novo e qualquer IA no celular · AI: new Gemini and any AI on the phone
+
+- "Ligar IA" com o Gemini grátis usa o modelo novo do Google. O modelo antigo foi fechado para contas novas: quem criava
+  a chave agora via "Chave errada" mesmo com a chave certa.
+- Quando o problema é o modelo (e não a chave), a tela diz "Modelo não disponível para a sua conta" e mostra onde trocar.
+- Celular (https://haxys-cad.github.io): "Outras opções" agora liga GPT, Claude, OpenRouter, Groq ou outra IA com chave,
+  além do Gemini. A chave fica só no aparelho.
+- No PC, todas as IAs continuam em "Ligar IA → Outras opções".
+
+**English:** "Ligar IA" with free Gemini now uses Google's new model (the old one was closed to new accounts, so new keys
+showed "Chave errada" even when correct). When the model is the problem, the message now says so. On the phone app,
+"Outras opções" now connects GPT, Claude, OpenRouter, Groq or any other AI with a key, not only Gemini.
+
 ## 0.1.7 — logo na tela de início do celular · logo on the phone home screen
 
 - Celular: no iPhone, "Adicionar à Tela de Início" agora mostra a logo do HAXYS CAD (o cervo dourado) em vez de um "H"

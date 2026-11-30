@@ -4,15 +4,18 @@
 // servidor local guarda em ia.json (só neste PC) e nunca devolve a chave.
 // Ao salvar, avisa a tela com o evento "haxys-ia-ligada" (detail = modo).
 
-import { guardarChave, lerChave, sozinho } from "../nuvem/modo";
+import { BASE_GEMINI, MODELOS } from "../../../nuvem/logica.mjs";
+import { testarLigacao } from "../nuvem/iaNuvem";
+import { guardarLigacao, lerLigacao, sozinho } from "../nuvem/modo";
 
 export interface EstadoIA { codex: boolean; claude: boolean; ligada: string; base: string; modelo: string; temChave: boolean }
 
-const BASE_GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai";
-
 export async function estadoIA(): Promise<EstadoIA | null> {
   // App de celular sozinho: não há servidor; a IA está ligada quando há chave guardada no aparelho.
-  if (sozinho) return { codex: false, claude: false, ligada: lerChave() ? "chave" : "", base: BASE_GEMINI, modelo: "gemini-2.5-flash", temChave: !!lerChave() };
+  if (sozinho) {
+    const l = lerLigacao();
+    return { codex: false, claude: false, ligada: l?.chave ? "chave" : "", base: l?.base ?? BASE_GEMINI, modelo: l?.modelo ?? MODELOS.flash, temChave: !!l?.chave };
+  }
   try {
     const r = await fetch("/api/ia");
     return r.ok ? await r.json() : null;
@@ -24,7 +27,7 @@ export async function estadoIA(): Promise<EstadoIA | null> {
 interface Empresa { id: string; nome: string; base: string; modelo: string; chave?: string; preco?: string; gratis?: string; passos: string[] }
 // Nomes de modelo são sugestões: a pessoa pode trocar no campo "Modelo".
 const EMPRESAS: Empresa[] = [
-  { id: "gemini", nome: "Gemini (Google)", base: BASE_GEMINI, modelo: "gemini-2.5-flash", chave: "https://aistudio.google.com/apikey", preco: "https://ai.google.dev/gemini-api/docs/pricing",
+  { id: "gemini", nome: "Gemini (Google)", base: BASE_GEMINI, modelo: MODELOS.flash, chave: "https://aistudio.google.com/apikey", preco: "https://ai.google.dev/gemini-api/docs/pricing",
     gratis: "Cota grátis com a sua conta Google. Perde: limite de pedidos por minuto e por dia; no plano grátis o Google pode usar os pedidos para melhorar os produtos dele.",
     passos: ["Abra o Google AI Studio (link abaixo) e entre com a sua conta Google.", "Clique em \"Create API key\" (Criar chave).", "Copie a chave e cole no campo Chave aqui embaixo."] },
   { id: "openai", nome: "OpenAI (GPT)", base: "https://api.openai.com/v1", modelo: "gpt-5-mini", chave: "https://platform.openai.com/api-keys", preco: "https://openai.com/api/pricing",
@@ -81,15 +84,25 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
     corpo.innerHTML = `<p class="ai-ok">✔ IA ligada. ${sozinho ? "Toque" : "Abra a caixa da IA (aba SÓLIDO → painel HAXYS → Falar com a IA), toque"} no 🎤 microfone e diga o que quer construir.</p><div class="ai-botoes"><button class="ai-fim">${aoFechar ? "Abrir o HAXYS CAD" : "Fechar"}</button></div>`;
     corpo.querySelector(".ai-fim")!.addEventListener("click", fechar);
   };
-  // App sozinho: testa a chave direto no Google (lista de modelos: não gasta a cota).
-  const testarDireto = async (chave: string) => {
-    const r = await fetch(`${BASE_GEMINI}/models`, { headers: { authorization: `Bearer ${chave}` } }).catch(() => {
-      throw new Error("sem ligação");
-    });
-    if (!r.ok) throw new Error(`${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
+  // App sozinho: chave em branco = manter a guardada para a mesma empresa (igual ao servidor do PC).
+  const ligacaoDe = (dados: Record<string, string>) => {
+    const antes = lerLigacao();
+    return { base: dados.base, modelo: dados.modelo, chave: dados.chave || (antes?.base === dados.base ? antes.chave : "") };
+  };
+  // Teste: no PC pelo servidor; no app sozinho direto na empresa da IA. Devolve o que a IA respondeu.
+  const testar = async (dados: Record<string, string>): Promise<string> => {
+    if (sozinho) return testarLigacao(ligacaoDe(dados));
+    const r = await fetch("/api/ia/teste", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
+    return String(j.resposta);
   };
   const salvar = async (dados: Record<string, string>) => {
-    if (sozinho) return guardarChave(dados.chave); // só neste aparelho
+    if (sozinho) {
+      const l = ligacaoDe(dados);
+      if (!l.chave) throw new Error("Cole a chave.");
+      return guardarLigacao(l); // só neste aparelho
+    }
     const r = await fetch("/api/ia/config", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
@@ -114,8 +127,7 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       corpo.innerHTML = `<p class="ai-ok">✔ IA ligada: ${esc(nome)}</p>
         <div class="ai-botoes"><button class="ai-trocar">${sozinho ? "Trocar a chave" : "Trocar a IA"}</button><button class="ai-outras">Outras opções</button><button class="ai-fim">Fechar</button></div>`;
       corpo.querySelector(".ai-trocar")!.addEventListener("click", () => void rapido(true));
-      if (sozinho) corpo.querySelector(".ai-outras")!.remove(); // as outras IAs dependem do programa do PC
-      corpo.querySelector(".ai-outras")?.addEventListener("click", inicio);
+      corpo.querySelector(".ai-outras")!.addEventListener("click", inicio);
       corpo.querySelector(".ai-fim")!.addEventListener("click", fechar);
       return;
     }
@@ -129,7 +141,7 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       </ol>
       <p class="ai-resultado" role="status"></p>
       <p class="ai-nota">Grátis com a cota do Google. O HAXYS CAD não cobra nada. A chave fica só neste ${sozinho ? "aparelho" : "computador"}.</p>
-      ${sozinho ? "" : '<p><a href="#" class="ai-outras">Outras opções (GPT, Claude, IA no PC, Codex, conector MCP) →</a></p>'}`;
+      <p><a href="#" class="ai-outras">Outras opções (${sozinho ? "GPT, Claude, OpenRouter, Groq ou outra" : "GPT, Claude, IA no PC, Codex, conector MCP"}) →</a></p>`;
     const res = corpo.querySelector<HTMLParagraphElement>(".ai-resultado")!;
     const campo = corpo.querySelector<HTMLInputElement>(".ai-chave")!;
     corpo.querySelector(".ai-outras")?.addEventListener("click", (ev) => (ev.preventDefault(), inicio()));
@@ -140,17 +152,22 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       res.className = "ai-resultado";
       res.textContent = "Ligando… (alguns segundos)";
       try {
-        if (sozinho) await testarDireto(chave);
-        else {
-          const r = await fetch("/api/ia/teste", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
-          const j = await r.json().catch(() => ({}));
-          if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
+        // O Google fecha modelos antigos sem aviso: se recusar o modelo (não a chave), tenta o próximo e guarda o que respondeu.
+        for (const [i, modelo] of [MODELOS.flash, MODELOS.lite, "gemini-flash-latest"].entries()) {
+          try {
+            await testar({ ...dados, modelo });
+            dados.modelo = modelo;
+            break;
+          } catch (e) {
+            if (i === 2 || !/modelo não disponível/i.test(e instanceof Error ? e.message : String(e))) throw e;
+          }
         }
         await salvar(dados);
         salvo("chave");
       } catch (err) {
         res.className = "ai-resultado ai-ruim";
-        res.textContent = `✖ ${simples(err instanceof Error ? err.message : String(err))}`;
+        const m = err instanceof Error ? err.message : String(err);
+        res.textContent = `✖ ${sozinho ? m : simples(m)}`; // no celular o texto já vem simples (iaNuvem.ts)
       }
     });
     campo.focus();
@@ -158,6 +175,8 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
 
   // Outras opções: o que a IA faz + aviso de custo + caminhos.
   const inicio = () => {
+    // No celular só valem as IAs da internet com chave (IA no PC, Codex, Claude Code e MCP precisam do programa do PC).
+    if (sozinho) return escolherEmpresa(EMPRESAS.filter((e) => !e.base.includes("localhost")));
     corpo.innerHTML = `
       <p>Com a IA ligada, o HAXYS CAD cria peças do zero <b>pela sua voz</b> (botão de microfone 🎤), usando fotos e medidas de referência que você mandar.</p>
       <p class="ai-aviso">${AVISO_CUSTO}</p>
@@ -195,7 +214,7 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       .map((e) => `<button data-e="${e.id}"><b>${esc(e.nome)}</b>${e.gratis ? `<span>${esc(e.gratis)}</span>` : ""}</button>`)
       .join("")}</div>`;
     corpo.querySelectorAll<HTMLButtonElement>("[data-e]").forEach((b) => b.addEventListener("click", () => formulario(EMPRESAS.find((e) => e.id === b.dataset.e)!, () => escolherEmpresa(lista))));
-    voltar(inicio);
+    voltar(sozinho ? () => void rapido() : inicio);
   };
 
   const formulario = async (e: Empresa, antes: () => void) => {
@@ -209,7 +228,7 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       <label class="ai-campo">Endereço do serviço <input class="ai-base" value="${esc(e.base)}" placeholder="https://.../v1" spellcheck="false"></label>
       <label class="ai-campo">Modelo <input class="ai-modelo" value="${esc(mesma ? atual!.modelo : e.modelo)}" spellcheck="false"></label>
       <label class="ai-campo">Chave <input class="ai-chave" type="password" autocomplete="off" spellcheck="false" placeholder="${mesma && atual!.temChave ? "(chave já guardada — deixe vazio para manter)" : e.id === "ollama" || e.id === "lmstudio" ? "(não precisa)" : "cole a chave aqui"}"></label>
-      <p class="ai-nota">A chave fica guardada só neste computador e não aparece de novo na tela.</p>
+      <p class="ai-nota">A chave fica guardada só neste ${sozinho ? "aparelho" : "computador"} e não aparece de novo na tela.</p>
       <div class="ai-botoes"><button class="ai-testar">Testar ligação</button><button class="ai-salvar">Salvar e ligar</button></div>
       <p class="ai-resultado" role="status"></p>`;
     voltar(antes);
@@ -220,11 +239,9 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       res.className = "ai-resultado";
       res.textContent = "Testando… (pode levar alguns segundos)";
       try {
-        const r = await fetch("/api/ia/teste", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados()) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
+        const resposta = await testar(dados());
         res.className = "ai-resultado ai-bom";
-        res.textContent = `✔ Funcionou. A IA respondeu: "${String(j.resposta).slice(0, 80)}"`;
+        res.textContent = `✔ Funcionou. A IA respondeu: "${resposta.slice(0, 80)}"`;
       } catch (err) {
         res.className = "ai-resultado ai-ruim";
         res.textContent = `✖ ${err instanceof Error ? err.message : err}`;

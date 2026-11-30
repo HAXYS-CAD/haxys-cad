@@ -246,9 +246,10 @@ async function chamarPonte(method: string, params: unknown): Promise<RespostaPon
 function erroDaEmpresa(codigo: number, resposta: { error?: { message?: string } | string } | { error?: { message?: string } }[] | null): string {
   const j = Array.isArray(resposta) ? resposta[0] : resposta; // o Gemini manda o erro dentro de uma lista
   const msg = (typeof j?.error === "string" ? j.error : j?.error?.message ?? "").slice(0, 300);
-  if (codigo === 401 || codigo === 403 || (codigo === 400 && /api.?key/i.test(msg))) return `A empresa da IA não aceitou a chave. Confira se colou a chave inteira. (${msg})`;
   if (codigo === 429) return `Limite da sua conta atingido (cota grátis ou créditos). Espere um pouco ou confira o plano no site da empresa. (${msg})`;
-  if (codigo === 404) return `Modelo ou endereço não encontrado: confira o nome do modelo. (${msg})`;
+  // Modelo fechado para a conta (ex.: Google tirando um modelo antigo) não é chave errada.
+  if (codigo === 404 || (/model/i.test(msg) && !/api.?key/i.test(msg))) return `Modelo não disponível para a sua conta: troque o nome do modelo em Outras opções. (${msg})`;
+  if (codigo === 401 || codigo === 403 || (codigo === 400 && /api.?key/i.test(msg))) return `A empresa da IA não aceitou a chave. Confira se colou a chave inteira. (${msg})`;
   return `A IA respondeu com erro ${codigo}. ${msg}`;
 }
 async function conversarComChave(c: Ligacao, pedido: string, imagens: { tipo: string; base64: string }[], comFerramentas = true): Promise<string> {
