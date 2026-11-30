@@ -53,10 +53,16 @@ function erroDireto(status: number, j: unknown): string {
   if (status === 404 || /model/i.test(m)) return `Modelo não disponível para a sua conta: toque em ⚡ Ligar IA → Outras opções e troque o modelo. (${m})`;
   return `A IA respondeu com erro ${status}. ${m}`.trim();
 }
+// Pedido que nem chegou a ser lido. Com internet, quase sempre é a empresa recusando a chave sem liberar o navegador
+// (a OpenAI faz isso com chave "sk-…" errada): não dizer "sem internet" nesse caso.
+const semResposta = () =>
+  navigator.onLine
+    ? "A empresa da IA recusou o pedido ou não respondeu. Confira se a chave está certa (e se a conta tem créditos) e tente de novo."
+    : "Sem internet: confira a conexão e tente de novo.";
 // Teste da ligação (botão Ligar / Testar): um pedido curto, sem ferramentas. Prova a chave e o modelo juntos.
 export async function testarLigacao(l: LigacaoCelular): Promise<string> {
   const r = await direto(l, l.modelo, { messages: [{ role: "user", content: "Responda só com a palavra: ok" }] }).catch(() => {
-    throw new Error("Sem internet (ou a empresa da IA não respondeu). Confira a conexão e tente de novo.");
+    throw new Error(semResposta());
   });
   const j = (await r.json().catch(() => null)) as { choices?: { message?: { content?: string } }[] } | null;
   if (!r.ok) throw new Error(erroDireto(r.status, j));
@@ -86,7 +92,7 @@ export async function conversarNaNuvem(pedido: string, imagens: { tipo: string; 
         leve = r.headers.get("x-haxys-modelo") === "lite";
       }
     } catch {
-      throw new Error("Sem internet: a IA não respondeu. Tente de novo.");
+      throw new Error(lig ? semResposta() : "Sem internet: a IA não respondeu. Tente de novo.");
     }
     const j = (await r.json().catch(() => null)) as { erro?: string; choices?: { message?: Mensagem }[] } | null;
     if (!r.ok) throw new Error(sozinho ? erroDireto(r.status, j) : (j?.erro ?? `A IA respondeu com erro ${r.status}.`));
