@@ -1,7 +1,7 @@
 {
   "name": "haxys-cad",
   "private": true,
-  "version": "0.1.6",
+  "version": "0.1.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "tipos": "tsc",
     "conferir": "npm run tipos && npm run lint",
     "nuvem": "tsc && vite build --mode nuvem --outDir dist-nuvem",
+    "celular": "tsc && vite build --mode celular --outDir dist-celular",
     "faixa": "node ../ferramentas/gerar_faixa.mjs",
     "servidor": "esbuild vite.config.ts --bundle --platform=node --format=esm --packages=external --outfile=servidor.mjs --log-level=warning",
     "programa": "npm run build && npm run servidor && electron .",

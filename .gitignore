@@ -30,6 +30,8 @@ nuvem/node_modules/
 nuvem/.wrangler/
 nuvem/.dev.vars
 app/dist-nuvem/
+# App de celular sozinho (npm run celular): gerado
+app/dist-celular/
 
 # Gráfico do Graphify (gerado; refaz com graphify update)
 graphify-out/

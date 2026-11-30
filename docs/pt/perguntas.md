@@ -14,6 +14,8 @@ Sim, e o código é aberto (licença MIT). A IA usa a **sua** conta: o Gemini te
 
 Em `Documentos\HAXYS CAD`: `projetos` (arquivos `.haxys`) e `saida` (STL, STEP, 3MF exportados).
 
+No celular (haxys-cad.github.io): no navegador do aparelho. Veja [Celular](celular.md).
+
 ## Abre arquivos do Fusion (.f3d)?
 
 O formato do Fusion é fechado. Com o Fusion aberto e o conector MCP oficial dele ligado, use **Arquivo → Trazer do Fusion**. Ou exporte do Fusion em STEP e abra no HAXYS CAD.
@@ -36,7 +38,9 @@ Clique em **⚡ Ligar IA** e confira a chave ou o programa escolhido. Com Gemini
 
 ## O celular não abre o HAXYS CAD
 
-Confira: PC ligado com o HAXYS CAD aberto, celular na mesma Wi-Fi, e permissão de **Redes privadas** no Windows. Veja [Celular](celular.md).
+Abra **https://haxys-cad.github.io** no Chrome (Android) ou no Safari (iPhone): funciona sem o PC.
+
+Se você usa o botão **📱** do PC (QR code), confira: PC ligado com o HAXYS CAD aberto, celular na mesma Wi-Fi, e permissão de **Redes privadas** no Windows. Veja [Celular](celular.md).
 
 ## Achei um problema
 

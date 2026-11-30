@@ -34,8 +34,7 @@
 <td width="33%" valign="top">
 
 ### 📱 HAXYS CAD móvel
-**O mesmo programa no celular.** Toque no 🎤, diga a peça que quer (ou mande fotos) e a IA monta. Abre pelo QR code, na mesma Wi-Fi do PC.<br>
-<sub>🔜 Em breve: usar em qualquer lugar, sem o PC ligado.</sub>
+**No celular, sem o PC ligado.** Abra **[haxys-cad.github.io](https://haxys-cad.github.io)** no celular, toque no 🎤, diga a peça que quer (ou mande fotos) e a IA monta. Depois mande a peça por mensagem ou e-mail.
 
 <img src="docs/imagens/celular.png" alt="HAXYS CAD no celular" width="55%">
 
@@ -91,7 +90,7 @@ Passo a passo completo, com imagens: **[docs/pt/instalar.md](docs/pt/instalar.md
 | 🚀 [Primeiros passos](docs/pt/primeiros-passos.md) | Sua primeira peça em 5 minutos |
 | 🛠 [Ferramentas](docs/pt/ferramentas.md) | Tudo o que o HAXYS CAD faz, aba por aba |
 | 🤖 [IA e ponte MCP](docs/pt/ia.md) | Ligar a IA grátis, Claude, Codex e Gemini CLI (com prompts prontos) |
-| 📱 [Celular](docs/pt/celular.md) | HAXYS CAD móvel pela Wi-Fi |
+| 📱 [Celular](docs/pt/celular.md) | HAXYS CAD no celular, sem o PC ligado: [haxys-cad.github.io](https://haxys-cad.github.io) |
 | 🖨 [Impressão](docs/pt/impressao.md) | Bambu Lab, outras impressoras e laser |
 | ❓ [Perguntas comuns](docs/pt/perguntas.md) | Aviso do Windows, onde ficam os arquivos, problemas |
 | 👩‍💻 [Para quem programa](docs/pt/para-quem-programa.md) | Rodar do código, estrutura e como contribuir |

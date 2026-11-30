@@ -1,10 +1,17 @@
 {
   "name": "HAXYS CAD",
   "short_name": "HAXYS CAD",
+  "description": "CAD 3D grátis no celular. Fale a peça e a IA desenha.",
+  "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#1c2128",
   "theme_color": "#1c2128",
-  "icons": [{ "src": "/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-cheio-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icone-cheio-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

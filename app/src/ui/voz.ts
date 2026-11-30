@@ -17,7 +17,7 @@ import { executarScript } from "./consoleScript";
 import { preferencias } from "../comandos/bambu";
 import { abrirAssistenteIA, estadoIA } from "./assistenteIA";
 import { noCelular } from "./celular";
-import { naNuvem } from "../nuvem/modo";
+import { naNuvem, sozinho } from "../nuvem/modo";
 import { conversarNaNuvem, type Atender } from "../nuvem/iaNuvem";
 import { montarPedido } from "../../../ponte/ferramentas.mjs";
 
@@ -272,7 +272,8 @@ export function abrirVoz(projeto: Projeto, avisar: (t: string) => void, atender?
   tela.textContent = "Toque no microfone e diga o que quer construir.";
   if (!SR) escrever("info", noCelular ? "No celular, toque na caixa de texto e use o microfone do teclado para falar." : "Este navegador não tem reconhecimento de fala: digite as frases (Chrome e Edge têm).");
   // Na nuvem não há serviço local nem IA para ligar: a IA da nuvem já está pronta.
-  if (!naNuvem) void estadoIA().then((j) => {
+  // No app sozinho a pessoa liga a IA com a chave dela: "Ligar IA" aparece enquanto não houver chave.
+  if (!naNuvem || sozinho) void estadoIA().then((j) => {
     if (!j) return escrever("erro", "Sem o serviço local (abra o HAXYS CAD pelo atalho ou pelo INICIAR.bat): só o modo Comandos funciona.");
     // Sem escolha guardada nesta tela: usa a IA ligada no assistente.
     if (!ler("haxys.vozModo") && j.ligada) (modo.value = j.ligada), mostrarModo();

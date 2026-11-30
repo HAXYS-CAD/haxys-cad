@@ -43,7 +43,7 @@ import { abrirVoz } from "./ui/voz";
 import { ligarAjuda } from "./ui/ajuda";
 import { ligarPonte } from "./ui/ponte";
 import { abrirParearCelular, ligarCelular, noCelular } from "./ui/celular";
-import { naNuvem } from "./nuvem/modo";
+import { naNuvem, sozinho } from "./nuvem/modo";
 import { mostrarBoasVindas } from "./nuvem/boasVindas";
 import { enviarPendentes } from "./nuvem/discoNuvem";
 import { vigiarCelular } from "./nuvem/doCelular";
@@ -779,7 +779,8 @@ const { atender } = ligarPonte(projeto, vista, avisar, menuArquivo);
 
 // Celular: no PC o 📱 mostra o QR code; no celular, a barra de toque (ui/celular.ts).
 // Na nuvem não há PC para parear: sem 📱.
-if (naNuvem) $(".botao-celular").remove(), $(".botao-ligar-ia").remove(); // na nuvem a IA já vem ligada
+// Na nuvem a IA já vem ligada; no app sozinho a pessoa liga a IA com a chave dela (botão fica).
+if (naNuvem) $(".botao-celular").remove(), sozinho || $(".botao-ligar-ia").remove();
 else $(".botao-celular").addEventListener("click", () => void abrirParearCelular(avisar));
 ligarCelular();
 if (noCelular) abrirVoz(projeto, avisar, atender); // no celular a IA é a tela principal

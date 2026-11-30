@@ -4,6 +4,7 @@
 // em enviarPendentes() (ao abrir a página e quando a internet volta; ver main.ts).
 import { LIMITES_PECA, TEXTOS, nomeSeguro } from "../../../nuvem/logica.mjs";
 import type { ProjetoNaPasta } from "../arquivo/disco";
+import { sozinho } from "./modo";
 
 interface PecaLocal {
   nome: string;
@@ -46,7 +47,9 @@ const gravarLocal = (p: PecaLocal) => loja<void>("readwrite", (s) => void s.put(
 
 // ---- Envio para a nuvem ----
 // true = subiu; false = sem internet (tenta de novo depois). Erro = a nuvem recusou (não adianta repetir).
+// App sozinho: não há nuvem, a peça fica só no aparelho (nunca "enviada").
 async function enviarJa(nome: string): Promise<boolean> {
+  if (sozinho) return false;
   const p = await lerLocal(nome);
   if (!p || p.enviado) return true;
   const sinal = AbortSignal.timeout(ESPERA);
@@ -95,7 +98,7 @@ export async function gravarNaPasta(nome: string, texto: string): Promise<{ arqu
   } catch (e) {
     throw new Error(`${e instanceof Error ? e.message : String(e)} (ficou só no celular)`, { cause: e });
   }
-  return { arquivo: subiu ? TEXTOS.salvo : TEXTOS.semInternet, nome: n };
+  return { arquivo: sozinho ? "Salvo no celular." : subiu ? TEXTOS.salvo : TEXTOS.semInternet, nome: n };
 }
 
 // Imagens do aparelho viram endereços blob: (a janela Abrir mostra antes de subir).
@@ -129,15 +132,15 @@ export async function gravarImagemProjeto(nome: string, png: Blob) {
   await enviar(n);
 }
 
-export const urlImagemProjeto = (nome: string, versao = "") => imagensLocais.get(nome) ?? `${enderecoDe(nome)}/imagem?v=${encodeURIComponent(versao)}`;
+export const urlImagemProjeto = (nome: string, versao = "") => imagensLocais.get(nome) ?? (sozinho ? "" : `${enderecoDe(nome)}/imagem?v=${encodeURIComponent(versao)}`);
 
 // Junta as peças do aparelho com as da nuvem (a nuvem traz as de outro aparelho do mesmo convite).
 export async function listarProjetos(): Promise<{ pasta: string; projetos: ProjetoNaPasta[] }> {
   const locais = await todasLocais().catch(() => []);
   let daNuvem: ProjetoNaPasta[] = [];
   try {
-    const r = await fetch(ROTA, { cache: "no-store", signal: AbortSignal.timeout(ESPERA) });
-    if (r.ok) daNuvem = ((await r.json()) as { pecas: ProjetoNaPasta[] }).pecas;
+    const r = sozinho ? null : await fetch(ROTA, { cache: "no-store", signal: AbortSignal.timeout(ESPERA) });
+    if (r?.ok) daNuvem = ((await r.json()) as { pecas: ProjetoNaPasta[] }).pecas;
   } catch {
     /* sem internet: só as do aparelho */
   }
@@ -147,7 +150,7 @@ export async function listarProjetos(): Promise<{ pasta: string; projetos: Proje
     if (!ja || p.salvoEm > ja.salvoEm) todas.set(p.nome, { nome: p.nome, salvoEm: p.salvoEm });
   }
   for (const p of locais) lembrarImagem(p.nome, p.imagem);
-  return { pasta: "neste aparelho e na nuvem", projetos: [...todas.values()].sort((a, b) => b.salvoEm.localeCompare(a.salvoEm)) };
+  return { pasta: sozinho ? "neste aparelho" : "neste aparelho e na nuvem", projetos: [...todas.values()].sort((a, b) => b.salvoEm.localeCompare(a.salvoEm)) };
 }
 
 // Peça ainda não enviada: a do aparelho. Senão a da nuvem (pode ser mais nova, de outro aparelho);

@@ -612,7 +612,8 @@ function servicoCelular(): Plugin {
         return res.end();
       }
       // O iPhone busca o ícone da tela de início sem o cookie: sem isso, vira um "H" em fundo preto.
-      const publico = req.method === "GET" && (url.pathname === "/icone.png" || url.pathname === "/manifest.webmanifest");
+      // O manifest aponta para icone.png, icone-192.png e icone-cheio-*.png (Android).
+      const publico = req.method === "GET" && /^\/(icone[\w-]*\.png|manifest\.webmanifest)$/.test(url.pathname);
       const cookie = /(?:^|;\s*)haxys_celular=([0-9a-f]+)/.exec(String(req.headers.cookie ?? ""))?.[1];
       if (cookie !== segredo && !publico) {
         res.writeHead(403, { "content-type": "text/html; charset=utf-8" });
@@ -813,7 +814,7 @@ function servicoNuvem(): Plugin {
 function listaDoServiceWorker(): Plugin {
   return {
     name: "haxys-sw-lista",
-    apply: (_c, { command, mode }) => command === "build" && mode === "nuvem",
+    apply: (_c, { command, mode }) => command === "build" && (mode === "nuvem" || mode === "celular"),
     generateBundle(_o, bundle) {
       const arquivos = Object.keys(bundle).filter((f) => f.startsWith("assets/"));
       this.emitFile({ type: "asset", fileName: "sw-lista.json", source: JSON.stringify(arquivos) });

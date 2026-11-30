@@ -1,5 +1,14 @@
 # Novidades · Changelog
 
+## 0.1.7 — logo na tela de início do celular · logo on the phone home screen
+
+- Celular: no iPhone, "Adicionar à Tela de Início" agora mostra a logo do HAXYS CAD (o cervo dourado) em vez de um "H"
+  em fundo preto. A logo vai dentro da própria página.
+- Quem já tinha o ícone na tela de início: apague o ícone e adicione de novo.
+
+**English:** on iPhone, "Add to Home Screen" now shows the HAXYS CAD logo (the golden deer) instead of an "H" on a black
+background: the logo is embedded in the page itself. If you had already added the icon, remove it and add it again.
+
 ## 0.1.6 — ligar a IA em 3 passos · AI setup in 3 steps
 
 - "Ligar IA" agora abre direto o Gemini grátis em 3 passos: abrir o Google e criar a chave, colar a chave, Ligar a IA

@@ -36,8 +36,7 @@
 <td width="33%" valign="top">
 
 ### 📱 HAXYS CAD mobile
-**The same app on your phone.** Tap 🎤, say the part you want (or send photos) and the AI builds it. Opens from a QR code, on the same Wi-Fi as the PC.<br>
-<sub>🔜 Coming soon: use it anywhere, without the PC turned on.</sub>
+**On your phone, without the PC turned on.** Open **[haxys-cad.github.io](https://haxys-cad.github.io)** on your phone, tap 🎤, say the part you want (or send photos) and the AI builds it. Then send the part by message or e-mail.
 
 <img src="docs/imagens/celular.png" alt="HAXYS CAD on a phone" width="55%">
 
@@ -93,7 +92,7 @@ Full step-by-step guide with pictures: **[docs/en/instalar.md](docs/en/instalar.
 | 🚀 [Getting started](docs/en/primeiros-passos.md) | Your first part in 5 minutes |
 | 🛠 [Tools](docs/en/ferramentas.md) | Everything HAXYS CAD does, tab by tab |
 | 🤖 [AI and MCP bridge](docs/en/ia.md) | Free AI, Claude, Codex and Gemini CLI (with ready-made prompts) |
-| 📱 [Phone](docs/en/celular.md) | HAXYS CAD mobile over Wi-Fi |
+| 📱 [Phone](docs/en/celular.md) | HAXYS CAD on your phone, without the PC on: [haxys-cad.github.io](https://haxys-cad.github.io) |
 | 🖨 [Printing](docs/en/impressao.md) | Bambu Lab, other printers and laser |
 | ❓ [FAQ](docs/en/perguntas.md) | Windows warning, where files are saved, troubleshooting |
 | 👩‍💻 [For developers](docs/en/para-quem-programa.md) | Run from source, project layout and contributing |

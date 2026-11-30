@@ -14,6 +14,8 @@ Yes, and it's open source (MIT license). The AI uses **your** account: Gemini ha
 
 In `Documents\HAXYS CAD`: `projetos` (`.haxys` files) and `saida` (exported STL, STEP, 3MF).
 
+On the phone (haxys-cad.github.io): in the device's browser. See [Phone](celular.md).
+
 ## Does it open Fusion files (.f3d)?
 
 Fusion's format is closed. With Fusion open and its official MCP connector on, use **Arquivo → Trazer do Fusion** (File → Bring from Fusion). Or export STEP from Fusion and open it in HAXYS CAD.
@@ -36,7 +38,9 @@ Click **⚡ Ligar IA** (Connect AI) and check the key or the selected program. W
 
 ## My phone can't open HAXYS CAD
 
-Check: PC on with HAXYS CAD open, phone on the same Wi-Fi, and **Private networks** allowed in Windows. See [Phone](celular.md).
+Open **https://haxys-cad.github.io** in Chrome (Android) or Safari (iPhone): it works without the PC.
+
+If you use the PC's **📱** button (QR code), check: PC on with HAXYS CAD open, phone on the same Wi-Fi, and **Private networks** allowed in Windows. See [Phone](celular.md).
 
 ## I found a bug
 

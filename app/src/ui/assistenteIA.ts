@@ -4,9 +4,15 @@
 // servidor local guarda em ia.json (só neste PC) e nunca devolve a chave.
 // Ao salvar, avisa a tela com o evento "haxys-ia-ligada" (detail = modo).
 
+import { guardarChave, lerChave, sozinho } from "../nuvem/modo";
+
 export interface EstadoIA { codex: boolean; claude: boolean; ligada: string; base: string; modelo: string; temChave: boolean }
 
+const BASE_GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai";
+
 export async function estadoIA(): Promise<EstadoIA | null> {
+  // App de celular sozinho: não há servidor; a IA está ligada quando há chave guardada no aparelho.
+  if (sozinho) return { codex: false, claude: false, ligada: lerChave() ? "chave" : "", base: BASE_GEMINI, modelo: "gemini-2.5-flash", temChave: !!lerChave() };
   try {
     const r = await fetch("/api/ia");
     return r.ok ? await r.json() : null;
@@ -18,7 +24,7 @@ export async function estadoIA(): Promise<EstadoIA | null> {
 interface Empresa { id: string; nome: string; base: string; modelo: string; chave?: string; preco?: string; gratis?: string; passos: string[] }
 // Nomes de modelo são sugestões: a pessoa pode trocar no campo "Modelo".
 const EMPRESAS: Empresa[] = [
-  { id: "gemini", nome: "Gemini (Google)", base: "https://generativelanguage.googleapis.com/v1beta/openai", modelo: "gemini-2.5-flash", chave: "https://aistudio.google.com/apikey", preco: "https://ai.google.dev/gemini-api/docs/pricing",
+  { id: "gemini", nome: "Gemini (Google)", base: BASE_GEMINI, modelo: "gemini-2.5-flash", chave: "https://aistudio.google.com/apikey", preco: "https://ai.google.dev/gemini-api/docs/pricing",
     gratis: "Cota grátis com a sua conta Google. Perde: limite de pedidos por minuto e por dia; no plano grátis o Google pode usar os pedidos para melhorar os produtos dele.",
     passos: ["Abra o Google AI Studio (link abaixo) e entre com a sua conta Google.", "Clique em \"Create API key\" (Criar chave).", "Copie a chave e cole no campo Chave aqui embaixo."] },
   { id: "openai", nome: "OpenAI (GPT)", base: "https://api.openai.com/v1", modelo: "gpt-5-mini", chave: "https://platform.openai.com/api-keys", preco: "https://openai.com/api/pricing",
@@ -72,10 +78,18 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       /* sem armazenamento */
     }
     dispatchEvent(new CustomEvent("haxys-ia-ligada", { detail: modo }));
-    corpo.innerHTML = `<p class="ai-ok">✔ IA ligada. Abra a caixa da IA (aba SÓLIDO → painel HAXYS → Falar com a IA), toque no 🎤 microfone e diga o que quer construir.</p><div class="ai-botoes"><button class="ai-fim">${aoFechar ? "Abrir o HAXYS CAD" : "Fechar"}</button></div>`;
+    corpo.innerHTML = `<p class="ai-ok">✔ IA ligada. ${sozinho ? "Toque" : "Abra a caixa da IA (aba SÓLIDO → painel HAXYS → Falar com a IA), toque"} no 🎤 microfone e diga o que quer construir.</p><div class="ai-botoes"><button class="ai-fim">${aoFechar ? "Abrir o HAXYS CAD" : "Fechar"}</button></div>`;
     corpo.querySelector(".ai-fim")!.addEventListener("click", fechar);
   };
+  // App sozinho: testa a chave direto no Google (lista de modelos: não gasta a cota).
+  const testarDireto = async (chave: string) => {
+    const r = await fetch(`${BASE_GEMINI}/models`, { headers: { authorization: `Bearer ${chave}` } }).catch(() => {
+      throw new Error("sem ligação");
+    });
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text().catch(() => "")).slice(0, 300)}`);
+  };
   const salvar = async (dados: Record<string, string>) => {
+    if (sozinho) return guardarChave(dados.chave); // só neste aparelho
     const r = await fetch("/api/ia/config", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
@@ -98,9 +112,10 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
     if (s?.ligada && !trocar) {
       const nome = s.ligada === "chave" ? (EMPRESAS.find((e) => e.base === s.base)?.nome ?? "IA com chave") : s.ligada === "codex" ? "Codex (ChatGPT)" : s.ligada === "claude" ? "Claude Code" : s.ligada;
       corpo.innerHTML = `<p class="ai-ok">✔ IA ligada: ${esc(nome)}</p>
-        <div class="ai-botoes"><button class="ai-trocar">Trocar a IA</button><button class="ai-outras">Outras opções</button><button class="ai-fim">Fechar</button></div>`;
+        <div class="ai-botoes"><button class="ai-trocar">${sozinho ? "Trocar a chave" : "Trocar a IA"}</button><button class="ai-outras">Outras opções</button><button class="ai-fim">Fechar</button></div>`;
       corpo.querySelector(".ai-trocar")!.addEventListener("click", () => void rapido(true));
-      corpo.querySelector(".ai-outras")!.addEventListener("click", inicio);
+      if (sozinho) corpo.querySelector(".ai-outras")!.remove(); // as outras IAs dependem do programa do PC
+      corpo.querySelector(".ai-outras")?.addEventListener("click", inicio);
       corpo.querySelector(".ai-fim")!.addEventListener("click", fechar);
       return;
     }
@@ -109,15 +124,15 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       <ol class="ai-passos ai-rapido">
         <li><a class="ai-abrir" href="${GEMINI.chave}" target="_blank" rel="noopener">Abrir o Google e criar a chave ↗</a>
           <span>Entre com a sua conta Google, clique em "Create API key" e copie a chave.</span></li>
-        <li><label class="ai-campo">Cole a chave aqui <input class="ai-chave" type="password" autocomplete="off" spellcheck="false" placeholder="cole a chave (Ctrl+V)"></label></li>
+        <li><label class="ai-campo">Cole a chave aqui <input class="ai-chave" type="password" autocomplete="off" spellcheck="false" placeholder="${sozinho ? "cole a chave" : "cole a chave (Ctrl+V)"}"></label></li>
         <li><button class="ai-ligar">Ligar a IA</button></li>
       </ol>
       <p class="ai-resultado" role="status"></p>
-      <p class="ai-nota">Grátis com a cota do Google. O HAXYS CAD não cobra nada. A chave fica só neste computador.</p>
-      <p><a href="#" class="ai-outras">Outras opções (GPT, Claude, IA no PC, Codex, conector MCP) →</a></p>`;
+      <p class="ai-nota">Grátis com a cota do Google. O HAXYS CAD não cobra nada. A chave fica só neste ${sozinho ? "aparelho" : "computador"}.</p>
+      ${sozinho ? "" : '<p><a href="#" class="ai-outras">Outras opções (GPT, Claude, IA no PC, Codex, conector MCP) →</a></p>'}`;
     const res = corpo.querySelector<HTMLParagraphElement>(".ai-resultado")!;
     const campo = corpo.querySelector<HTMLInputElement>(".ai-chave")!;
-    corpo.querySelector(".ai-outras")!.addEventListener("click", (ev) => (ev.preventDefault(), inicio()));
+    corpo.querySelector(".ai-outras")?.addEventListener("click", (ev) => (ev.preventDefault(), inicio()));
     corpo.querySelector(".ai-ligar")!.addEventListener("click", async () => {
       const chave = campo.value.trim();
       if (!chave) return void ((res.className = "ai-resultado ai-ruim"), (res.textContent = "Cole a chave no passo 2."));
@@ -125,9 +140,12 @@ export function abrirAssistenteIA(aoFechar?: () => void) {
       res.className = "ai-resultado";
       res.textContent = "Ligando… (alguns segundos)";
       try {
-        const r = await fetch("/api/ia/teste", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
+        if (sozinho) await testarDireto(chave);
+        else {
+          const r = await fetch("/api/ia/teste", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(dados) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
+        }
         await salvar(dados);
         salvo("chave");
       } catch (err) {
