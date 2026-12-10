@@ -1,6 +1,14 @@
 <p align="right"><a href="README.en.md">🇺🇸 English</a></p>
 
 <p align="center">
+  <a href="https://github.com/HAXYS-CAD/haxys-cad/releases/latest/download/HAXYS-CAD-Setup.exe"><img src="docs/imagens/baixar.png" alt="BAIXAR GRÁTIS: clique aqui para baixar o HAXYS CAD para Windows" width="100%"></a>
+</p>
+
+<h2 align="center"><a href="https://github.com/HAXYS-CAD/haxys-cad/releases/latest/download/HAXYS-CAD-Setup.exe">⬇ Clique aqui para baixar (Windows)</a></h2>
+
+<p align="center"><b>No celular:</b> abra <a href="https://haxys-cad.github.io">haxys-cad.github.io</a> (não precisa instalar)</p>
+
+<p align="center">
   <img src="docs/imagens/abertura.png" alt="HAXYS CAD" width="100%">
 </p>
 
